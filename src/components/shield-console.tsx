@@ -421,6 +421,7 @@ export function ShieldConsole({ initialOwner, initialPosition }: { initialOwner:
       q.set("market", symbol);
       q.set("side", input.direction);
       q.set("amount", "0");
+      q.set("preview", "1"); // simulate-only memo preview; never sent to the wallet
     }
     const res = await fetch(`/api/actions/hedge?${q.toString()}`, {
       method: "POST",
@@ -466,6 +467,7 @@ export function ShieldConsole({ initialOwner, initialPosition }: { initialOwner:
     });
   const onSign = () =>
     run("sign", async () => {
+      if (!position) throw new Error("A Simulation Preview moves no funds, so there is nothing to sign. Load a wallet with an open position.");
       if (!session.address) {
         session.connect();
         throw new Error("Connect your wallet first, then sign.");
@@ -754,7 +756,12 @@ export function ShieldConsole({ initialOwner, initialPosition }: { initialOwner:
                         ? `Build & simulate Top-Up (${fmtUsd(Math.max(MIN_TOPUP_USDC, amount || 0))})`
                         : `Build & simulate Deleverage (−${fmtUsd(Math.max(MIN_CUT_USD, amount || 0), { compact: true })})`}
               </button>
-              <button onClick={onSign} disabled={!walletValid || anyBusy || (!!position && unreachable)} className="btn-ghost text-xs">
+              <button
+                onClick={onSign}
+                disabled={!walletValid || anyBusy || !position || unreachable}
+                title={!position ? "Simulation Preview is simulate-only: nothing is sent to your wallet" : undefined}
+                className="btn-ghost text-xs"
+              >
                 {busy === "sign" ? <Loader2 className="size-3.5 animate-spin" /> : <PenLine className="size-3.5" />}
                 {session.address ? `Sign with ${session.walletName ?? "wallet"}` : "Connect wallet to sign"}
               </button>

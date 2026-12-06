@@ -1,15 +1,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
-import {
-  ComputeBudgetProgram,
-  PublicKey,
-  SystemProgram,
-  TransactionInstruction,
-  TransactionMessage,
-  VersionedTransaction,
-} from "@solana/web3.js";
+import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { USDC_MINT, withConnection } from "./solana";
+import { compileSized } from "./tx-sizing";
 import type { MarketSymbol, RpcProvider } from "./types";
 
 /**
@@ -244,7 +238,7 @@ export interface BuiltJupiterTx {
 
 /**
  * Unsigned v0 transaction (owner = sole signer, fresh Alchemy blockhash):
- *   1. compute budget
+ *   1. compute budget (CU + loaded-data limits sized from an Alchemy simulation)
  *   2. Jupiter Perps createIncreasePositionMarketRequest { sizeUsdDelta: 0, collateralTokenDelta, side, priceSlippage, jupiterMinimumOut, counter }
  *   3. optional SPL Memo tagging the request as a PerpPulse Liquidation Shield top-up
  */
@@ -315,10 +309,9 @@ export async function buildAddCollateralTx(input: AddCollateralInput): Promise<B
     ],
   });
 
-  const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20_000 }), ix];
+  const ixs: TransactionInstruction[] = [ix];
   const usd = (Number(amount) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const summary = [
-    "ComputeBudget: 200k CU limit, 20,000 µlamports/CU priority fee",
     `Jupiter Perps createIncreasePositionMarketRequest: +${usd} USDC collateral, size +$0 on ${pos.asset} ${pos.side.toUpperCase()} (${short(pos.pubkey)})`,
   ];
   if (input.memo) {
@@ -327,14 +320,13 @@ export async function buildAddCollateralTx(input: AddCollateralInput): Promise<B
     summary.push(`Memo: "${memo}"`);
   }
 
-  const { value, provider } = await withConnection((c) => c.getLatestBlockhash("confirmed"));
-  const message = new TransactionMessage({ payerKey: owner, recentBlockhash: value.blockhash, instructions: ixs }).compileToV0Message();
+  const sized = await compileSized(owner, ixs, { microLamports: 20_000, fallbackUnits: 200_000 });
   return {
-    transaction: Buffer.from(new VersionedTransaction(message).serialize()).toString("base64"),
-    blockhash: value.blockhash,
-    lastValidBlockHeight: value.lastValidBlockHeight,
-    instructions: summary,
-    provider,
+    transaction: sized.transaction,
+    blockhash: sized.blockhash,
+    lastValidBlockHeight: sized.lastValidBlockHeight,
+    instructions: [sized.budgetLine, ...summary],
+    provider: sized.provider,
     positionRequest: request.toBase58(),
   };
 }
@@ -487,7 +479,7 @@ export interface DeleverageInput {
 
 /**
  * Unsigned v0 transaction (owner = sole signer, fresh Alchemy blockhash):
- *   1. compute budget
+ *   1. compute budget (CU + loaded-data limits sized from an Alchemy simulation)
  *   2. Associated Token: create the receiving account for the collateral mint if missing (idempotent)
  *   3. Jupiter Perps createDecreasePositionMarketRequest { collateralUsdDelta: 0, sizeUsdDelta: cut, priceSlippage, jupiterMinimumOut: None, entirePosition: None, counter }
  *   4. optional SPL Memo
@@ -553,10 +545,9 @@ export async function buildDeleverageTx(input: DeleverageInput): Promise<BuiltJu
     ],
   });
 
-  const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20_000 }), createReceiving, ix];
+  const ixs: TransactionInstruction[] = [createReceiving, ix];
   const usd = (Number(cut) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const summary = [
-    "ComputeBudget: 200k CU limit, 20,000 µlamports/CU priority fee",
     `Associated Token: create your ${pos.collateralToken} receiving account if missing (idempotent)`,
     `Jupiter Perps createDecreasePositionMarketRequest: size −$${usd}, collateral withdrawn $0 on ${pos.asset} ${pos.side.toUpperCase()} (${short(pos.pubkey)}), ${pos.side === "long" ? "min" : "max"} fill $${(Number(priceSlippage) / 1e6).toFixed(4)}`,
   ];
@@ -566,14 +557,13 @@ export async function buildDeleverageTx(input: DeleverageInput): Promise<BuiltJu
     summary.push(`Memo: "${memo}"`);
   }
 
-  const { value, provider } = await withConnection((c) => c.getLatestBlockhash("confirmed"));
-  const message = new TransactionMessage({ payerKey: owner, recentBlockhash: value.blockhash, instructions: ixs }).compileToV0Message();
+  const sized = await compileSized(owner, ixs, { microLamports: 20_000, fallbackUnits: 200_000 });
   return {
-    transaction: Buffer.from(new VersionedTransaction(message).serialize()).toString("base64"),
-    blockhash: value.blockhash,
-    lastValidBlockHeight: value.lastValidBlockHeight,
-    instructions: summary,
-    provider,
+    transaction: sized.transaction,
+    blockhash: sized.blockhash,
+    lastValidBlockHeight: sized.lastValidBlockHeight,
+    instructions: [sized.budgetLine, ...summary],
+    provider: sized.provider,
     positionRequest: request.toBase58(),
   };
 }

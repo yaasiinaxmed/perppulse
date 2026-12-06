@@ -191,7 +191,7 @@ export async function buildShield(req: ShieldRequest): Promise<ShieldResult> {
       rescue: req.mode,
       ...built,
       provider: provider ?? built.provider,
-      message: `No active on-chain Jupiter Perps ${req.market} ${req.side} position for this wallet. Simulation preview only: records a memo and moves no funds.`,
+      message: `No active on-chain Jupiter Perps ${req.market} ${req.side} position for this wallet. Simulation Preview only: a memo checked on Alchemy, never sent to your wallet, no funds moved.`,
       position: null,
       amountUsdc: 0,
       cutUsd: 0,

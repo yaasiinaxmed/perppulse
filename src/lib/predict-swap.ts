@@ -1,17 +1,10 @@
 import "server-only";
-import {
-  ComputeBudgetProgram,
-  PublicKey,
-  SystemProgram,
-  TransactionInstruction,
-  TransactionMessage,
-  VersionedTransaction,
-  type Connection,
-} from "@solana/web3.js";
+import { PublicKey, SystemProgram, TransactionInstruction, type Connection } from "@solana/web3.js";
 import { poolFromChain, quoteTrade, type Outcome, type TradeQuote } from "./pm-amm";
 import { PM_AMM_PROGRAM, poolFromAccount, SWAP_FEE_BPS, USDC, type RawMarketAccount } from "./predictions-data";
 import { MEMO_PROGRAM_ID, parseKey } from "./shield-tx";
 import { withConnection } from "./solana";
+import { compileSized } from "./tx-sizing";
 import type { OnchainPool, RpcProvider } from "./types";
 
 const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -83,18 +76,18 @@ export async function buildPredictSwap(req: PredictSwapRequest): Promise<Predict
   const programId = new PublicKey(PM_AMM_PROGRAM);
   const usdcMint = new PublicKey(USDC);
 
-  const { value, provider } = await withConnection(async (c: Connection) => {
+  const { value } = await withConnection(async (c: Connection) => {
     const client = sdk.PmAmmClient.readOnly(c, programId, usdcMint);
     const account = (await client.program.account.market.fetch(market)) as unknown as RawMarketAccount;
-    const [bh, usdcBal] = await Promise.all([
-      c.getLatestBlockhash("confirmed"),
-      c.getTokenAccountBalance(ata(signer, usdcMint)).then((b) => b.value.uiAmount).catch(() => null),
-    ]);
+    const usdcBal = await c
+      .getTokenAccountBalance(ata(signer, usdcMint))
+      .then((b) => b.value.uiAmount)
+      .catch(() => null);
     const creatorAta = account.authority.equals(signer) ? null : ata(account.authority, usdcMint);
     const creatorExists = creatorAta ? (await c.getAccountInfo(creatorAta)) != null : true;
-    return { client, account, bh, usdcBal, creatorAta, creatorExists };
+    return { client, account, usdcBal, creatorAta, creatorExists };
   });
-  const { client, account, bh, usdcBal, creatorAta, creatorExists } = value;
+  const { client, account, usdcBal, creatorAta, creatorExists } = value;
 
   const pool = poolFromAccount(market.toBase58(), account, math);
   if (!pool) throw new Error("This market has no liquidity yet, so there is nothing to swap against.");
@@ -118,20 +111,19 @@ export async function buildPredictSwap(req: PredictSwapRequest): Promise<Predict
   const memo = `PerpPulse via PREDICT pm-AMM | ${side} ${amountUsdc} USDC | ${question}`.slice(0, 200);
 
   const ixs: TransactionInstruction[] = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), // SDK CU.HEAVY: the swap solves the pm-AMM invariant on-chain
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }),
     createAtaIdempotent(signer, signer, yesMint),
     createAtaIdempotent(signer, signer, noMint),
     ...(creatorAta && !creatorExists ? [createAtaIdempotent(signer, account.authority, usdcMint)] : []),
     swapIx,
     new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [{ pubkey: signer, isSigner: true, isWritable: false }], data: Buffer.from(memo, "utf8") }),
   ];
-  const message = new TransactionMessage({ payerKey: signer, recentBlockhash: bh.blockhash, instructions: ixs }).compileToV0Message();
+  // The swap solves the pm-AMM invariant on-chain (heavy); limits come from simulating this exact transaction.
+  const sized = await compileSized(signer, ixs, { microLamports: 5_000, fallbackUnits: 1_400_000 });
 
   return {
-    transaction: Buffer.from(new VersionedTransaction(message).serialize()).toString("base64"),
-    blockhash: bh.blockhash,
-    provider,
+    transaction: sized.transaction,
+    blockhash: sized.blockhash,
+    provider: sized.provider,
     market: market.toBase58(),
     question,
     side,
@@ -141,7 +133,7 @@ export async function buildPredictSwap(req: PredictSwapRequest): Promise<Predict
     pool,
     usdcBalance: usdcBal,
     instructions: [
-      "ComputeBudget: 1.4M CU limit (pm-AMM invariant solve), 5,000 µlamports/CU priority fee",
+      sized.budgetLine,
       `Associated Token: create your ${side === "YES" ? "YES" : "YES/NO"} outcome token accounts if missing (idempotent)`,
       ...(creatorAta && !creatorExists ? ["Associated Token: create the market creator's USDC account (fee recipient)"] : []),
       `PREDICT pm-AMM swap (${side === "YES" ? "usdcToYes" : "usdcToNo"}): ${amountUsdc} USDC in, ≥ ${minSharesOut.toFixed(4)} ${side} shares out (${(slippageBps / 100).toFixed(1)}% max slippage), 2% fee split DAO / creator`,

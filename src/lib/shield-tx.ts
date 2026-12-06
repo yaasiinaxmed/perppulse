@@ -2,7 +2,6 @@ import "server-only";
 import {
   ComputeBudgetProgram,
   PublicKey,
-  SystemProgram,
   TransactionInstruction,
   TransactionMessage,
   VersionedTransaction,
@@ -31,9 +30,8 @@ export function parseKey(v: string | null | undefined, field: string): PublicKey
 
 /**
  * Simulation preview for a wallet with no open Jupiter Perps position: compute
- * budget + a 0-lamport SystemProgram self-transfer + an SPL Memo with the plan.
- * It moves no funds and lets judges run the full build → simulate → sign flow
- * from any wallet without hitting an RPC error.
+ * budget + an SPL Memo with the plan. Simulate-only: it is checked on Alchemy and
+ * never sent to a wallet (a no-op transaction is exactly what wallet scanners flag).
  */
 export async function buildPreviewTx(payerStr: string, memo: string): Promise<BuiltTx> {
   const payer = parseKey(payerStr, "fee payer");
@@ -41,7 +39,6 @@ export async function buildPreviewTx(payerStr: string, memo: string): Promise<Bu
   const ixs: TransactionInstruction[] = [
     ComputeBudgetProgram.setComputeUnitLimit({ units: 60_000 }),
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20_000 }),
-    SystemProgram.transfer({ fromPubkey: payer, toPubkey: payer, lamports: 0 }),
     new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [{ pubkey: payer, isSigner: true, isWritable: false }], data: Buffer.from(text, "utf8") }),
   ];
   const { value, provider } = await withConnection((c) => c.getLatestBlockhash("confirmed"));
@@ -52,7 +49,6 @@ export async function buildPreviewTx(payerStr: string, memo: string): Promise<Bu
     lastValidBlockHeight: value.lastValidBlockHeight,
     instructions: [
       "ComputeBudget: 60k CU limit, 20,000 µlamports/CU priority fee",
-      "System Program: 0-lamport self-transfer (preview, moves no funds)",
       `Memo: "${text}"`,
     ],
     provider,

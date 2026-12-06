@@ -148,6 +148,14 @@ export async function POST(req: NextRequest) {
       amount,
       buffer,
     });
+    // Blink clients never get a no-op transaction to sign: wallets would rightly flag it. Only the PerpPulse UI
+    // asks for the preview (preview=1), and it simulates it without ever prompting the wallet.
+    if (result.mode === "preview" && sp.get("preview") !== "1") {
+      return fail(
+        `This wallet has no open Jupiter Perps ${symbol} ${sp.get("side")?.toUpperCase() === "SHORT" ? "short" : "long"}, so there is nothing to rescue. Connect the wallet that holds the position.`,
+        422,
+      );
+    }
     return NextResponse.json(
       {
         type: "transaction",

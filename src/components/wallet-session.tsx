@@ -167,6 +167,17 @@ function SessionProvider({ children, flow }: { children: ReactNode; flow: FlowSt
       const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
       const payer = tx.message.staticAccountKeys[0]?.toBase58();
       if (payer !== publicKey.toBase58()) throw new Error("This transaction was built for a different wallet than the one connected");
+      // Phantom's guidance: simulate (sigVerify off) on our own RPC first, so the wallet is never asked
+      // to sign something that would fail, which is what triggers its "could be malicious" warning.
+      const pre = await fetch("/api/tx/simulate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transaction: base64 }),
+      });
+      const sim = (await pre.json().catch(() => ({}))) as { ok?: boolean; err?: string | null; error?: string };
+      if (!pre.ok || !sim.ok) {
+        throw new Error(`Not sent to your wallet: this transaction fails simulation on Alchemy (${sim.err ?? sim.error ?? "unknown error"}).`);
+      }
       const signed = await signTransaction(tx);
       const res = await fetch("/api/tx/send", {
         method: "POST",
