@@ -1,0 +1,9 @@
+{
+  "name": "perppulse-video",
+  "private": true,
+  "type": "module",
+  "description": "Code-built PerpPulse demo video (voiceover, motion graphics, live screen recordings). Not part of the app build.",
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

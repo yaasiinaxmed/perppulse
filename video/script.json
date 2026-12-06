@@ -1,0 +1,42 @@
+[
+  {
+    "id": "hook",
+    "text": "On Solana, leverage moves in seconds. These are real Jupiter Perps positions, live right now, and some sit just a few percent from liquidation. When the wick comes, nobody has time to work out how much collateral to add, or how much size to cut. Meet PerpPulse: an autonomous liquidation shield for Jupiter Perps, live on Solana mainnet."
+  },
+  {
+    "id": "ch1",
+    "text": "Chapter one: the Liquidation Shield."
+  },
+  {
+    "id": "shield",
+    "text": "PerpPulse reads the position straight from Solana over Alchemy RPC. No indexer, no mock data. This public SOL short is only a few percent from liquidation. Add Collateral sizes the exact USDC to restore a fifteen percent buffer, and Jupiter's own quote confirms the new liquidation price. Or switch to Auto-Deleverage: trim the size, keep the collateral, and reach the same buffer with zero new USDC."
+  },
+  {
+    "id": "simulate",
+    "text": "One click builds the real Jupiter request with a fresh blockhash, and simulates it on Alchemy before any wallet is asked to sign. It succeeds. Connect your own wallet, and you sign right here."
+  },
+  {
+    "id": "ch2",
+    "text": "Chapter two: the Watchdog and Execution Blinks."
+  },
+  {
+    "id": "watchdog",
+    "text": "The Liquidation Watchdog fires when the distance drops below your threshold. Every alert carries an Emergency Rescue Blink, with a mobile preview, ready for Telegram or a webhook."
+  },
+  {
+    "id": "blink",
+    "text": "That Blink is a live Solana Action. The card carries the real rescue math, and Top Up Fifteen Percent Buffer, or Deleverage to Safe Cap, each returns a signable transaction for the signer's own position."
+  },
+  {
+    "id": "ch3",
+    "text": "Chapter three: the pm-AMM Hedge."
+  },
+  {
+    "id": "pmamm",
+    "text": "For prediction markets, PREDICT's pm-AMM shrinks liquidity as expiry approaches, so the same trade pays more slippage every day. PerpPulse prices that decay, trades it in one signature, and hedges it on the opposite perp."
+  },
+  {
+    "id": "outro",
+    "text": "Built with Next.js, TypeScript, Solana web3, Jupiter Perps and Alchemy RPC. PerpPulse: rescue before the wick. Try the live demo today."
+  }
+]

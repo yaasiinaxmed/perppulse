@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@600&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: transparent; overflow: hidden; }
+  #wrap { position: absolute; left: 0; right: 0; bottom: 58px; display: flex; justify-content: center; }
+  .cap { max-width: 1500px; padding: 14px 28px; border-radius: 14px; background: rgba(9, 9, 11, 0.78); border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.8); color: #fafafa; font: 600 40px/1.25 Inter, system-ui, sans-serif; letter-spacing: -0.2px; text-align: center;
+    -webkit-font-smoothing: antialiased; }
+  .cap b { color: #c4b5fd; font-weight: 600; }
+  .label { display: inline-flex; align-items: center; gap: 14px; padding: 14px 26px; border-radius: 999px; background: rgba(9, 9, 11, 0.85);
+    border: 1px solid rgba(16, 185, 129, 0.45); color: #d1fae5; font: 600 34px/1 Inter, system-ui, sans-serif; box-shadow: 0 0 40px rgba(16, 185, 129, 0.25); }
+  .label .mono { font-family: "JetBrains Mono", monospace; color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script>
+  window.show = (html, kind) => {
+    document.getElementById("wrap").innerHTML = html ? `<div class="${kind === "label" ? "label" : "cap"}">${html}</div>` : "";
+  };
+  window.__ready = document.fonts.ready;
+</script>
+</body>
+</html>

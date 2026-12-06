@@ -3,9 +3,9 @@
 Solana Perps & Prediction Markets Hackathon · deadline **Tuesday, December 8, 2026, 4:00 PM ET**.
 Wedge: **Trading: Bots, Agents & Execution Blinks**.
 
-- Live app: https://perppulse.vercel.app
+- Live app: https://perppulse.yasinahmed.xyz (mirror: https://perppulse.vercel.app)
 - Repo: https://github.com/yaasiinaxmed/perppulse
-- Demo video: `<link>` (90–120 s)
+- Demo video: https://youtu.be/8HxNu_ElWpA (2:15, rendered from code in [`video/`](video/README.md): AI voiceover, live recordings of the deployed app, captions)
 
 ---
 
@@ -77,8 +77,8 @@ Record at 1440×900, dark mode. Open the deployed URL in a fresh browser window:
 ## Pre-submission checklist
 
 - [x] Deployed over HTTPS with `ALCHEMY_SOLANA_RPC_URL` (server-only) set in the host's env; `/api/network` shows `provider: alchemy`
-- [x] `https://perppulse.vercel.app/actions.json` and `/api/actions/hedge?owner=AhHdYm4exzexzUdndkUoj9SQUGq3PA1ruFhTQD5LEKQ7` return the Actions headers
+- [x] `https://perppulse.yasinahmed.xyz/actions.json` and `/api/actions/hedge?owner=AhHdYm4exzexzUdndkUoj9SQUGq3PA1ruFhTQD5LEKQ7` return the Actions headers
 - [ ] Blink opens on dial.to from the deployed domain
-- [x] Public repo: no `.env.local`, README has the live URL (add the video link)
-- [ ] Video uploaded (unlisted is fine), 90–120 s
+- [x] Public repo: no `.env.local`, README has the live URL and the video link
+- [x] Video uploaded: https://youtu.be/8HxNu_ElWpA
 - [ ] Submitted before Dec 8, 4:00 PM ET (edits are allowed until close)

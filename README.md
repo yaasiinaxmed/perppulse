@@ -2,7 +2,7 @@
 
 **Autonomous Liquidation Shield & Solana Execution Blink for Jupiter Perps** (wedge: Trading: Bots, Agents & Execution Blinks), with a pre-trade risk calculator and a PREDICT pm-AMM hedge scanner. Built for the Solana Perps & Prediction Markets Hackathon.
 
-**Live demo:** https://perppulse.vercel.app · **Blink:** [dial.to](https://dial.to/?action=solana-action%3Ahttps%3A%2F%2Fperppulse.vercel.app%2Fapi%2Factions%2Fhedge%3Fowner%3DAhHdYm4exzexzUdndkUoj9SQUGq3PA1ruFhTQD5LEKQ7%26buffer%3D0.15) · **Video:** _add link_ · Submission text and demo script: [SUBMISSION.md](SUBMISSION.md)
+**Live demo:** https://perppulse.yasinahmed.xyz (mirror: [perppulse.vercel.app](https://perppulse.vercel.app)) · **Blink:** [dial.to](https://dial.to/?action=solana-action%3Ahttps%3A%2F%2Fperppulse.yasinahmed.xyz%2Fapi%2Factions%2Fhedge%3Fowner%3DAhHdYm4exzexzUdndkUoj9SQUGq3PA1ruFhTQD5LEKQ7%26buffer%3D0.15) · **Video:** [youtu.be/8HxNu_ElWpA](https://youtu.be/8HxNu_ElWpA) · Submission text and demo script: [SUBMISSION.md](SUBMISSION.md)
 
 Open the site and a live sample Jupiter Perps position loads automatically. Press **Build & simulate** to run the real rescue transaction through Alchemy `simulateTransaction`.
 
