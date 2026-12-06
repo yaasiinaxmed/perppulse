@@ -1,0 +1,46 @@
+{
+  "name": "perppulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solana perpetuals and prediction markets risk & edge terminal: liquidation math, funding drag, odds mispricing and pre-trade risk briefs.",
+  "license": "MIT",
+  "author": "Yasin Ahmed",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@noble/curves": "1.9.7",
+    "@pm-amm/sdk": "^0.2.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/wallet-adapter-base": "0.9.28",
+    "@solana/wallet-adapter-react": "0.15.40",
+    "@solana/wallet-adapter-react-ui": "0.9.40",
+    "@solana/web3.js": "^1.99.0",
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.0",
+    "openai": "^7.71.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "9.39.1",
+    "eslint-config-next": "16.5.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+/* AlphaPulse design system: dark fintech, #0B0D12 base, #11141B panels, 1px hairlines, emerald / rose / amber status, violet accent. */
+@theme {
+  --color-base: #0b0d12;
+  --color-card: #11141b;
+  --color-raised: #171b24;
+  --color-edge: rgba(255, 255, 255, 0.08);
+  --color-edge-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #fafafa;
+  --color-soft: #d4d4d8;
+  --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+  --color-pos: #10b981;
+  --color-neg: #f43f5e;
+  --color-warn: #f59e0b;
+  --color-brand: #8b5cf6;
+  --color-brand-deep: #2f1791;
+  --color-chip-pos: rgba(16, 185, 129, 0.12);
+  --color-chip-neg: rgba(244, 63, 94, 0.12);
+  --color-chip-brand: rgba(139, 92, 246, 0.12);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-base);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-base);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+}
+
+/* In the components layer so Tailwind utilities (pl-7, py-1.5, …) can override. */
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-edge);
+    border-radius: 0.875rem;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .card-hover:hover {
+    border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.08), 0 8px 32px -12px rgba(139, 92, 246, 0.35);
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+
+  .brand-gradient {
+    background: linear-gradient(135deg, var(--color-brand-deep), #6e49ff);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #000;
+    font-weight: 500;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .btn-primary:hover {
+    background: #e4e4e7;
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-edge);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.375rem 0.75rem;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-edge-strong);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--color-edge);
+    border-radius: 0.5rem;
+    padding: 9px 12px;
+    color: var(--color-ink);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  .field:focus,
+  .field:focus-visible {
+    border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    outline: none;
+  }
+
+  .data-table th {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+    white-space: nowrap;
+  }
+  .data-table tbody tr {
+    border-top: 1px solid var(--color-edge);
+    transition: background-color 120ms ease;
+  }
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 400ms ease both;
+}
+
+input[type="range"] {
+  accent-color: var(--color-brand);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 #f43f5e66; }
+  100% { box-shadow: 0 0 0 14px #f43f5e00; }
+}
+.flash {
+  animation: flash 0.9s ease-out 2;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .animate-fade-up,
+  .pulse-dot,
+  .flash {
+    animation: none;
+  }
+}
+/* Solana Wallet Adapter overrides (match #0B0D12 / #11141B theme)     */
+/* ------------------------------------------------------------------ */
+.wallet-adapter-button {
+  height: 2.25rem !important;
+  padding: 0 0.875rem !important;
+  border-radius: 0.5rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  gap: 0.25rem;
+}
+.wallet-adapter-button-trigger {
+  background: #fff !important;
+  color: #000 !important;
+}
+.wallet-adapter-button-trigger:not([disabled]):hover {
+  background: #e4e4e7 !important;
+}
+.wallet-adapter-button-start-icon {
+  width: 18px !important;
+  height: 18px !important;
+  margin-right: 0.375rem !important;
+}
+.wallet-adapter-dropdown-list {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-edge) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.8) !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-dropdown-list-item {
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  border-radius: 0.5rem !important;
+  height: 2.25rem !important;
+}
+.wallet-adapter-dropdown-list-item:not([disabled]):hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.wallet-adapter-modal-wrapper {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-edge) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 24px 64px -16px rgba(139, 92, 246, 0.25) !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-modal-overlay {
+  background: rgba(9, 9, 11, 0.75) !important;
+  backdrop-filter: blur(6px);
+}
+.wallet-adapter-modal-title {
+  font-family: var(--font-heading) !important;
+  font-weight: 500 !important;
+  font-size: 1.25rem !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  height: 3rem !important;
+  border-radius: 0.625rem !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+.wallet-adapter-modal-button-close {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.wallet-adapter-modal-list-more {
+  font-family: var(--font-sans) !important;
+  color: var(--color-muted) !important;
+}
